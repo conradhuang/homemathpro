@@ -756,6 +756,7 @@ export function renderLayout({
   <meta name="robots" content="${escapeHtml(robots)}" />
   <meta name="theme-color" content="#1F2933" />
   ${gscMeta}
+  ${config.monetization?.adsensePublisherId ? `<meta name="google-adsense-account" content="${escapeHtml(config.monetization.adsensePublisherId)}" />` : ''}
   <link rel="canonical" href="${escapeHtml(canonical)}" />
   <link rel="icon" type="image/svg+xml" href="${helpers.url('/assets/favicon.svg')}" />
   <link rel="manifest" href="${helpers.url('/manifest.webmanifest')}" />
