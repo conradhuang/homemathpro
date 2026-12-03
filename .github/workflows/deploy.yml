@@ -32,7 +32,7 @@ jobs:
       - name: Build static site
         env:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://conradhuang.github.io' }}
-          SITE_BASE_PATH: ${{ vars.SITE_BASE_PATH != '' && vars.SITE_BASE_PATH || '/homemathpro' }}
+          SITE_BASE_PATH: ${{ vars.SITE_BASE_PATH || '/homemathpro' }}
           GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
           CLARITY_PROJECT_ID: ${{ vars.CLARITY_PROJECT_ID }}
           GOATCOUNTER_SITE: ${{ vars.GOATCOUNTER_SITE }}
@@ -49,7 +49,7 @@ jobs:
       - name: Verify math, data integrity, SEO & internal links
         env:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://conradhuang.github.io' }}
-          SITE_BASE_PATH: ${{ vars.SITE_BASE_PATH != '' && vars.SITE_BASE_PATH || '/homemathpro' }}
+          SITE_BASE_PATH: ${{ vars.SITE_BASE_PATH || '/homemathpro' }}
           ADSENSE_PUBLISHER_ID: ${{ vars.ADSENSE_PUBLISHER_ID }}
         run: node scripts/verify.mjs
 

@@ -14,8 +14,11 @@ import {
   renderAffiliateSection,
   renderBreadcrumbs,
   renderFaqSection,
+  renderQuickFacts,
+  renderShareEmbedCard,
   buildBreadcrumbSchema,
   buildFaqSchema,
+  buildHowToSchema,
   buildSoftwareAppSchema,
   renderLayout,
 } from './templates.mjs';
@@ -63,6 +66,53 @@ export function buildPaintPage({ config, helpers }) {
     },
   ];
 
+  const howTo = buildHowToSchema({
+    name: 'How to Calculate Interior Paint Gallons & Primer Needed',
+    description:
+      'Calculate exact interior wall paint gallons, primer, painter tape, and hardware store supplies from room dimensions.',
+    steps: [
+      {
+        name: 'Measure room length, width, and wall height',
+        text: 'Enter room length, width, and ceiling height in feet to calculate gross wall perimeter area.',
+      },
+      {
+        name: 'Count doors, windows, and finish coats',
+        text: 'Enter standard interior doors (21 sq ft deduction each), windows (15 sq ft deduction each), and choose 1, 2, or 3 finish coats.',
+      },
+      {
+        name: 'Select ceiling paint and dedicated primer options',
+        text: 'Toggle ceiling coverage and dedicated drywall primer (300 sq ft/gal) plus your paint price per gallon.',
+      },
+      {
+        name: 'Print your hardware store shopping checklist',
+        text: 'Review exact rounded gallons, tape rolls, microfiber rollers, and drop cloths, then print the checklist.',
+      },
+    ],
+  });
+
+  const quickFacts = renderQuickFacts({
+    heading: '2026 Quick Facts: Interior Paint Estimating',
+    badge: 'Standard DIY Paint Rules',
+    facts: [
+      {
+        label: 'Standard Coverage',
+        text: '1 gallon of interior latex paint covers 350–400 sq ft on smooth primed drywall (250–300 sq ft on textured walls).',
+      },
+      {
+        label: 'Opening Deductions',
+        text: 'Subtract 21 sq ft per standard interior door (3×7 ft) and 15 sq ft per standard window (3×5 ft).',
+      },
+      {
+        label: 'Typical 14×12 Bedroom (9 ft Walls)',
+        text: 'Needs 396 net sq ft per coat → 792 sq ft for 2 coats → buy 3 gallons of wall paint + 2 gallons of primer.',
+      },
+      {
+        label: '2026 Material Cost',
+        text: 'Quality interior wall paint averages $38–$55/gal; dedicated drywall primer averages $25–$32/gal.',
+      },
+    ],
+  });
+
   const title = 'Interior Paint Calculator & Supply Checklist | HomeMathPro';
   const description =
     'Calculate exact paint gallons, primer needed, wall and ceiling square footage, and estimated project cost—plus a printable Home Depot & Lowe’s supply checklist.';
@@ -74,6 +124,8 @@ export function buildPaintPage({ config, helpers }) {
       <h1>Interior Paint Calculator &amp; Supply Checklist</h1>
       <p class="lead">Enter your room dimensions, ceiling height, and openings to calculate exact gallons of wall paint, primer, painter’s tape, and a printable hardware store shopping list.</p>
     </header>
+
+    ${quickFacts}
 
     <section class="calc-workspace" data-calc="paint">
       <div class="panel">
@@ -186,6 +238,14 @@ export function buildPaintPage({ config, helpers }) {
       </div>
     </section>
 
+    ${renderShareEmbedCard({
+      calcTitle: 'Interior Paint Calculator & Supply Checklist',
+      routePath,
+      shareText: 'Free Interior Paint Calculator & printable supply checklist on HomeMathPro:',
+      helpers,
+      height: 780,
+    })}
+
     ${renderAdSlot('paint-mid')}
     ${renderAffiliateSection('paint', config, helpers)}
 
@@ -232,6 +292,7 @@ export function buildPaintPage({ config, helpers }) {
       schemas: [
         buildBreadcrumbSchema(breadcrumbs, helpers),
         buildSoftwareAppSchema({ name: 'HomeMathPro Interior Paint Calculator', description, routePath }, helpers),
+        howTo,
         buildFaqSchema(faqs),
       ],
       bodyHtml,
@@ -283,6 +344,53 @@ export function buildFlooringPage({ config, helpers }) {
     },
   ];
 
+  const howTo = buildHowToSchema({
+    name: 'How to Calculate Flooring & Tile Boxes With Waste Factor',
+    description:
+      'Measure multiple rooms, apply a 10%–20% cut waste allowance, and calculate exact full cartons, underlayment rolls, and total material cost.',
+    steps: [
+      {
+        name: 'Measure each room rectangle in feet',
+        text: 'Enter length and width for every room or open-plan rectangle (use + Add Room for multi-room installs).',
+      },
+      {
+        name: 'Select your layout waste percentage',
+        text: 'Choose 10% for straight-lay planks or square tile, 15% for diagonal layouts and closets, or 20% for herringbone patterns.',
+      },
+      {
+        name: 'Enter carton coverage and material price',
+        text: 'Input square feet per box from the product spec sheet (typically 18–24 sq ft for LVP, 14–16 sq ft for porcelain tile), price per sq ft, underlayment, and transition strips.',
+      },
+      {
+        name: 'Order full rounded cartons from the same dye lot',
+        text: 'Review the rounded carton count and billed square footage, and keep one unopened box for future repairs.',
+      },
+    ],
+  });
+
+  const quickFacts = renderQuickFacts({
+    heading: '2026 Quick Facts: Flooring & Tile Ordering',
+    badge: 'LVP · Hardwood · Porcelain Rules',
+    facts: [
+      {
+        label: 'Recommended Cut Waste Factor',
+        text: 'Add 10% for straight-lay rooms, 15% for diagonal layouts or closets, and 20% for herringbone/chevron patterns.',
+      },
+      {
+        label: 'Typical Carton Coverage',
+        text: 'LVP runs 18–24 sq ft/box, engineered hardwood 20–25 sq ft/box, and 12"×24" porcelain tile 14–16 sq ft/box.',
+      },
+      {
+        label: 'Full-Box Rounding Rule',
+        text: 'A 300 sq ft multi-room layout with 10% waste (330 sq ft) requires 17 full 20-sq-ft boxes (340 sq ft billed).',
+      },
+      {
+        label: 'Underlayment & Expansion Gap',
+        text: 'Leave a 1/4-inch perimeter expansion gap for floating floors; use 100 sq ft rolls (+5% overlap) when underlayment is not pre-attached.',
+      },
+    ],
+  });
+
   const title = 'Flooring & Tile Box Calculator (LVP, Hardwood, Ceramic) | HomeMathPro';
   const description =
     'Multi-room flooring and tile calculator for vinyl plank, hardwood, laminate, and porcelain tile. Compute exact boxes, 10%–20% waste factor, underlayment rolls, and total budget.';
@@ -294,6 +402,8 @@ export function buildFlooringPage({ config, helpers }) {
       <h1>Flooring &amp; Tile Box Calculator</h1>
       <p class="lead">Measure one or multiple rooms, select your layout waste percentage (10% straight, 15% diagonal, 20% herringbone), and get exact full cartons, underlayment rolls, and installed material cost.</p>
     </header>
+
+    ${quickFacts}
 
     <section class="calc-workspace" data-calc="flooring">
       <div class="panel">
@@ -406,6 +516,14 @@ export function buildFlooringPage({ config, helpers }) {
       </div>
     </section>
 
+    ${renderShareEmbedCard({
+      calcTitle: 'Flooring & Tile Box Calculator',
+      routePath,
+      shareText: 'Free Multi-Room Flooring & Tile Box Calculator (10%–20% waste factor) on HomeMathPro:',
+      helpers,
+      height: 780,
+    })}
+
     ${renderAdSlot('flooring-mid')}
     ${renderAffiliateSection('flooring', config, helpers)}
 
@@ -451,6 +569,7 @@ export function buildFlooringPage({ config, helpers }) {
       schemas: [
         buildBreadcrumbSchema(breadcrumbs, helpers),
         buildSoftwareAppSchema({ name: 'HomeMathPro Flooring & Tile Calculator', description, routePath }, helpers),
+        howTo,
         buildFaqSchema(faqs),
       ],
       bodyHtml,
@@ -503,6 +622,53 @@ export function buildConcretePage({ config, helpers }) {
     },
   ];
 
+  const howTo = buildHowToSchema({
+    name: 'How to Calculate Concrete Cubic Yards & 40/60/80 lb Bags',
+    description:
+      'Compute exact cubic yards, dry-mix concrete bags, total weight, and DIY-vs-ready-mix truck cost for slabs, footings, columns, and post holes.',
+    steps: [
+      {
+        name: 'Choose your pour shape',
+        text: 'Select Slab/Patio, Footing/Curb, Round Column/Sonotube, or Fence Post Holes.',
+      },
+      {
+        name: 'Enter dimensions and quantity',
+        text: 'Input length, width, and thickness in inches (or tube diameter and depth in feet) plus the number of identical pours.',
+      },
+      {
+        name: 'Include 10% subgrade waste overage',
+        text: 'Keep the 10% waste toggle enabled to guard against uneven gravel bases and avoid cold joints mid-pour.',
+      },
+      {
+        name: 'Compare 80 lb bag counts against ready-mix delivery',
+        text: 'Review cubic yards, 40/60/80 lb bag counts, total weight, and switch to ready-mix delivery for pours above 1.25 cubic yards.',
+      },
+    ],
+  });
+
+  const quickFacts = renderQuickFacts({
+    heading: '2026 Quick Facts: Concrete Bag & Yard Yields',
+    badge: '27 ft³ = 1 Cubic Yard',
+    facts: [
+      {
+        label: 'Exact Bags per Cubic Yard (27 ft³)',
+        text: '1 cubic yard requires 45 bags of 80 lb mix (0.60 ft³/bag), 60 bags of 60 lb mix (0.45 ft³/bag), or 90 bags of 40 lb mix (0.30 ft³/bag).',
+      },
+      {
+        label: 'DIY vs. Ready-Mix Break-Even',
+        text: 'Above 1.25–1.5 cubic yards (55–70 eighty-pound bags, >2.5 tons), a ready-mix truck is faster and produces a more uniform monolithic pour.',
+      },
+      {
+        label: '12×10 Patio Slab (4" Thick + 10% Overage)',
+        text: 'Requires 44.0 ft³ (1.63 yd³), equal to 74 bags of 80 lb concrete (5,920 lbs dry weight) or 98 bags of 60 lb mix.',
+      },
+      {
+        label: 'Fence Post Rule of Thumb',
+        text: 'A standard 10-inch diameter, 3-foot deep fence post hole uses roughly two 80 lb bags or three 60 lb bags per 4×4 post.',
+      },
+    ],
+  });
+
   const title = 'Concrete Calculator — Cubic Yards & 40/60/80 lb Bags | HomeMathPro';
   const description =
     'Calculate cubic yards, cubic feet, and exact 40 lb, 60 lb, and 80 lb concrete bag counts for slabs, patios, footings, round Sonotube columns, and fence post holes.';
@@ -514,6 +680,8 @@ export function buildConcretePage({ config, helpers }) {
       <h1>Concrete Calculator (Yards &amp; 40/60/80 lb Bags)</h1>
       <p class="lead">Switch between slab, footing, round column/Sonotube, and fence post hole modes to get exact cubic yards, bag counts, total dry weight, and DIY-vs-truck cost guidance.</p>
     </header>
+
+    ${quickFacts}
 
     <section class="calc-workspace" data-calc="concrete">
       <div class="panel">
@@ -617,6 +785,14 @@ export function buildConcretePage({ config, helpers }) {
       </div>
     </section>
 
+    ${renderShareEmbedCard({
+      calcTitle: 'Concrete Bag & Cubic Yard Calculator',
+      routePath,
+      shareText: 'Free Concrete Calculator (cubic yards + 40/60/80 lb bags for slabs, footings & posts) on HomeMathPro:',
+      helpers,
+      height: 760,
+    })}
+
     ${renderAdSlot('concrete-mid')}
     ${renderAffiliateSection('concrete', config, helpers)}
 
@@ -662,6 +838,7 @@ export function buildConcretePage({ config, helpers }) {
       schemas: [
         buildBreadcrumbSchema(breadcrumbs, helpers),
         buildSoftwareAppSchema({ name: 'HomeMathPro Concrete Calculator', description, routePath }, helpers),
+        howTo,
         buildFaqSchema(faqs),
       ],
       bodyHtml,
@@ -713,6 +890,53 @@ export function buildAcBtuPage({ config, helpers }) {
     },
   ];
 
+  const howTo = buildHowToSchema({
+    name: 'How to Size an Air Conditioner or Mini-Split in BTUs & Tons',
+    description:
+      'Determine exact residential cooling capacity in BTU/hr, tonnage, and monthly SEER2 electricity cost based on room area, ceiling height, US climate zone, and sun exposure.',
+    steps: [
+      {
+        name: 'Enter room square footage and ceiling height',
+        text: 'Start with 20 BTU per square foot for an 8-foot ceiling and add 10% for each additional foot of ceiling height.',
+      },
+      {
+        name: 'Apply US climate zone and sun exposure factors',
+        text: 'Select Hot South (+15%), Mixed (base), or Cool North (−10%) and adjust for heavily shaded (−10%) or sunny west-facing (+10%) rooms.',
+      },
+      {
+        name: 'Add kitchen appliances and occupant heat loads',
+        text: 'Add 4,000 BTU for kitchens and 600 BTU per extra occupant beyond two people.',
+      },
+      {
+        name: 'Estimate monthly SEER2 cooling cost',
+        text: 'Enter your local electricity rate (¢/kWh), daily runtime hours, and SEER2 rating to project monthly and 4-month summer cooling bills.',
+      },
+    ],
+  });
+
+  const quickFacts = renderQuickFacts({
+    heading: '2026 Quick Facts: AC BTU & Mini-Split Sizing',
+    badge: 'ENERGY STAR · 12,000 BTU = 1 Ton',
+    facts: [
+      {
+        label: 'Baseline Rule of Thumb',
+        text: '20 BTU per sq ft for 8-ft ceilings; add +10% per extra ceiling foot, +15% in Hot South climates, and +4,000 BTU for kitchens.',
+      },
+      {
+        label: 'BTU to Tonnage Conversion',
+        text: '1 ton of cooling = 12,000 BTU/hr (18,000 BTU = 1.5 tons; 24,000 BTU = 2.0 tons; 36,000 BTU = 3.0 tons).',
+      },
+      {
+        label: '2026 Monthly Operating Cost (12,000 BTU, 15 SEER2)',
+        text: 'Uses ~138 kWh/month running 8 hrs/day (72% duty cycle), costing ~$22.80/month at the US average of 16.5¢/kWh.',
+      },
+      {
+        label: 'Avoid Oversizing (Short-Cycling)',
+        text: 'An oversized AC cools air too quickly without removing humidity, raising peak power draw and shortening compressor life.',
+      },
+    ],
+  });
+
   const title = 'AC BTU & Mini-Split Size Calculator + Monthly Cost | HomeMathPro';
   const description =
     'Calculate exact cooling BTUs, recommended AC or mini-split tonnage, and monthly electricity cost adjusted for ceiling height, US climate zone, sun exposure, and SEER2 rating.';
@@ -724,6 +948,8 @@ export function buildAcBtuPage({ config, helpers }) {
       <h1>AC BTU &amp; Mini-Split Sizing Calculator</h1>
       <p class="lead">Size window ACs, portable units, and ductless mini-splits accurately for your room square footage, ceiling height, US climate zone, and sun exposure—and estimate your monthly cooling bill.</p>
     </header>
+
+    ${quickFacts}
 
     <section class="calc-workspace" data-calc="ac-btu">
       <div class="panel">
@@ -821,6 +1047,14 @@ export function buildAcBtuPage({ config, helpers }) {
       </div>
     </section>
 
+    ${renderShareEmbedCard({
+      calcTitle: 'AC BTU & Mini-Split Sizing Calculator',
+      routePath,
+      shareText: 'Free AC BTU & Mini-Split Sizing + Monthly SEER2 Cost Calculator on HomeMathPro:',
+      helpers,
+      height: 760,
+    })}
+
     ${renderAdSlot('ac-mid')}
     ${renderAffiliateSection('ac', config, helpers)}
 
@@ -865,6 +1099,7 @@ export function buildAcBtuPage({ config, helpers }) {
       schemas: [
         buildBreadcrumbSchema(breadcrumbs, helpers),
         buildSoftwareAppSchema({ name: 'HomeMathPro AC BTU Calculator', description, routePath }, helpers),
+        howTo,
         buildFaqSchema(faqs),
       ],
       bodyHtml,
@@ -924,6 +1159,53 @@ export function buildSolarPage({ states, config, helpers }) {
     },
   ];
 
+  const howTo = buildHowToSchema({
+    name: 'How to Calculate Residential Solar Panel Payback & 25-Year ROI',
+    description:
+      'Estimate recommended rooftop solar kW array size, net installed cost, break-even year, and 25-year cumulative savings using state utility rates and NREL peak sun hours.',
+    steps: [
+      {
+        name: 'Select your US state or district',
+        text: 'Choose your state to auto-fill 2026 EIA residential electricity rates, NREL peak sun hours, and EPA grid carbon intensity.',
+      },
+      {
+        name: 'Enter your average monthly electric bill and roof shade',
+        text: 'Input your typical monthly utility bill and select roof orientation/shade (100% unshaded south, 88% east/west, or 75% moderate shade).',
+      },
+      {
+        name: 'Customize installed $/Watt, battery storage, and incentives',
+        text: 'Set local installer cash quotes ($2.60–$3.30/W), utility inflation rate (default 3.5%/yr), optional 13.5 kWh battery storage, and applicable state/utility incentives.',
+      },
+      {
+        name: 'Inspect payback year and 25-year net cashflow chart',
+        text: 'Review recommended system kW, Year-1 savings, break-even year, 25-year cumulative cashflow curve, and lifetime CO2 offset.',
+      },
+    ],
+  });
+
+  const quickFacts = renderQuickFacts({
+    heading: '2026 Quick Facts: US Residential Solar Economics',
+    badge: 'NREL PVWatts · 2026 Utility Rates',
+    facts: [
+      {
+        label: 'Typical Cash Installed Price (2026)',
+        text: 'US residential rooftop solar cash quotes average $2.60 to $3.30 per watt before state or utility incentives.',
+      },
+      {
+        label: 'Standard Engineering Assumptions',
+        text: 'Uses NREL state peak sun hours (3.2–6.5 hrs/day), 0.82 DC-to-AC system derate, 0.5%/yr panel degradation, and 3.5%/yr utility inflation.',
+      },
+      {
+        label: 'Typical Payback Window',
+        text: '5–8 years in high-rate states (CA, HI, MA, CT, NY) and 8–12 years in moderate-rate states, leaving 13–20 years of net savings.',
+      },
+      {
+        label: 'Battery Storage Trade-Off',
+        text: 'A 13.5 kWh home battery adds ~$12,500 upfront, improving self-consumption under time-of-use/NEM 3.0 tariffs and providing backup power.',
+      },
+    ],
+  });
+
   const title = 'US 50-State Solar Payback Calculator & 25-Year Cashflow | HomeMathPro';
   const description =
     'Calculate recommended solar kW size, break-even payback year, and 25-year net savings using real 2026 state electricity rates and NREL peak sun hours for all 50 US states + DC.';
@@ -935,6 +1217,8 @@ export function buildSolarPage({ states, config, helpers }) {
       <h1>Solar Payback &amp; 25-Year Cashflow Calculator</h1>
       <p class="lead">Pick your US state to auto-fill 2026 residential utility rates and average daily peak sun hours, then model system size, roof shade, battery storage, and 25-year cumulative cashflow.</p>
     </header>
+
+    ${quickFacts}
 
     <section class="calc-workspace" data-calc="solar">
       <div class="panel">
@@ -1028,6 +1312,14 @@ export function buildSolarPage({ states, config, helpers }) {
       </div>
     </section>
 
+    ${renderShareEmbedCard({
+      calcTitle: 'US 50-State Solar Payback Calculator',
+      routePath,
+      shareText: 'Free 50-State Solar Payback & 25-Year Cashflow Calculator (2026 utility rates + NREL sun hours) on HomeMathPro:',
+      helpers,
+      height: 820,
+    })}
+
     ${renderAdSlot('solar-mid')}
     ${renderAffiliateSection('solar', config, helpers)}
 
@@ -1073,6 +1365,7 @@ export function buildSolarPage({ states, config, helpers }) {
       schemas: [
         buildBreadcrumbSchema(breadcrumbs, helpers),
         buildSoftwareAppSchema({ name: 'HomeMathPro US Solar Payback Calculator', description, routePath }, helpers),
+        howTo,
         buildFaqSchema(faqs),
       ],
       bodyHtml,

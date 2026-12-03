@@ -136,7 +136,13 @@
     injectScript('https://gc.zgo.at/count.js', { 'data-goatcounter': endpoint });
   }
 
+  var isEmbedMode = /[?&]embed=1(?:&|$)/.test(window.location.search);
+  if (isEmbedMode && document.documentElement) {
+    document.documentElement.classList.add('embed-mode');
+  }
+
   function activateAdSlots() {
+    if (isEmbedMode) return;
     var pubId = cfg.monetization && cfg.monetization.adsensePublisherId;
     if (!pubId) return;
 
@@ -239,10 +245,16 @@
   });
 
   function initDom() {
+    if (isEmbedMode && document.body) {
+      document.body.classList.add('embed-mode');
+    }
+
     var current = getConsent();
     var banner = document.getElementById('hmp-consent-banner');
 
-    if (current === 'granted') {
+    if (isEmbedMode) {
+      if (banner) banner.hidden = true;
+    } else if (current === 'granted') {
       applyConsent('granted');
       if (banner) banner.hidden = true;
     } else if (current === 'denied') {

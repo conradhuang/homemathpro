@@ -265,15 +265,72 @@ check('Solar payback calculator math & SVG chart', () => {
 const config = loadConfig();
 const helpers = makeUrlHelpers(config);
 
-check('dist/ root technical files exist and are valid', () => {
+check('dist/ root technical, PWA & GEO/AI files exist and are valid', () => {
   assert.ok(fs.existsSync(path.join(DIST, '.nojekyll')), 'Missing .nojekyll');
   assert.ok(fs.existsSync(path.join(DIST, 'ads.txt')), 'Missing ads.txt');
   assert.ok(fs.existsSync(path.join(DIST, 'robots.txt')), 'Missing robots.txt');
   assert.ok(fs.existsSync(path.join(DIST, 'sitemap.xml')), 'Missing sitemap.xml');
+  assert.ok(fs.existsSync(path.join(DIST, 'manifest.webmanifest')), 'Missing manifest.webmanifest');
+  assert.ok(fs.existsSync(path.join(DIST, 'llms.txt')), 'Missing llms.txt');
+  assert.ok(fs.existsSync(path.join(DIST, 'llms-full.txt')), 'Missing llms-full.txt');
+  assert.ok(fs.existsSync(path.join(DIST, 'data/us-states-energy.json')), 'Missing data/us-states-energy.json');
+  assert.ok(fs.existsSync(path.join(DIST, 'assets/og-image.png')), 'Missing assets/og-image.png');
 
+  // Verify og-image.png is a valid PNG file
+  const ogBuf = fs.readFileSync(path.join(DIST, 'assets/og-image.png'));
+  assert.ok(ogBuf.length > 5000, 'og-image.png unexpectedly small');
+  assert.equal(ogBuf[0], 0x89, 'og-image.png missing PNG signature byte 0');
+  assert.equal(ogBuf[1], 0x50, 'og-image.png missing PNG signature byte 1');
+  assert.equal(ogBuf[2], 0x4e, 'og-image.png missing PNG signature byte 2');
+  assert.equal(ogBuf[3], 0x47, 'og-image.png missing PNG signature byte 3');
+
+  // Verify robots.txt welcomes search + AI bots and links Sitemap + llms.txt
   const robots = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
   assert.ok(robots.includes(`Sitemap: ${helpers.absUrl('/sitemap.xml')}`), 'robots.txt missing Sitemap URL');
   assert.ok(robots.includes(`Disallow: ${helpers.url('/tracking-status/')}`), 'robots.txt missing tracking-status disallow');
+  assert.ok(robots.includes(helpers.absUrl('/llms.txt')), 'robots.txt missing llms.txt reference');
+  for (const bot of [
+    'Googlebot',
+    'Bingbot',
+    'OAI-SearchBot',
+    'ChatGPT-User',
+    'PerplexityBot',
+    'Claude-SearchBot',
+    'Applebot',
+  ]) {
+    assert.ok(robots.includes(`User-agent: ${bot}`), `robots.txt missing User-agent: ${bot}`);
+  }
+
+  // Verify manifest.webmanifest
+  const manifest = JSON.parse(fs.readFileSync(path.join(DIST, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(manifest.short_name, config.siteName, 'manifest short_name mismatch');
+  assert.equal(manifest.start_url, helpers.url('/'), 'manifest start_url mismatch');
+  assert.equal(manifest.theme_color, '#1F2933', 'manifest theme_color mismatch');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2, 'manifest icons missing');
+
+  // Verify llms.txt and llms-full.txt
+  const llms = fs.readFileSync(path.join(DIST, 'llms.txt'), 'utf8');
+  assert.ok(llms.includes('# HomeMathPro'), 'llms.txt missing heading');
+  assert.ok(llms.includes(helpers.absUrl('/data/us-states-energy.json')), 'llms.txt missing JSON dataset link');
+  assert.ok(llms.includes(helpers.absUrl('/llms-full.txt')), 'llms.txt missing llms-full.txt link');
+  assert.ok(llms.includes(helpers.absUrl('/calculators/solar-payback-calculator/')), 'llms.txt missing solar link');
+
+  const llmsFull = fs.readFileSync(path.join(DIST, 'llms-full.txt'), 'utf8');
+  assert.ok(llmsFull.length > 5000, 'llms-full.txt unexpectedly short');
+  for (const s of states) {
+    assert.ok(
+      llmsFull.includes(helpers.absUrl(`/ev-vs-gas/${s.slug}/`)),
+      `llms-full.txt missing state URL for ${s.name}`
+    );
+  }
+
+  // Verify public JSON dataset dist/data/us-states-energy.json
+  const pubData = JSON.parse(fs.readFileSync(path.join(DIST, 'data/us-states-energy.json'), 'utf8'));
+  assert.equal(pubData.count, 51, 'Public JSON dataset count must be 51');
+  assert.equal(pubData.states.length, 51, 'Public JSON dataset states length must be 51');
+  assert.ok(Array.isArray(pubData.sources) && pubData.sources.length >= 3, 'Public JSON dataset missing sources');
+  assert.equal(pubData.datasetUrl, helpers.absUrl('/data/us-states-energy.json'), 'Public JSON datasetUrl mismatch');
+  assert.ok(pubData.usAverages && pubData.usAverages.elecCentsKwh > 10, 'Public JSON dataset missing usAverages');
 
   const adsTxt = fs.readFileSync(path.join(DIST, 'ads.txt'), 'utf8');
   if (config.monetization.adsensePublisherId) {
@@ -289,9 +346,11 @@ check('Exact generated HTML page count (64 pages: Home + 51 states + 5 calcs + 5
   assert.equal(htmlFiles.length, 64, `Expected 64 HTML files, found ${htmlFiles.length}`);
 });
 
-check('Every HTML file has unique <title>, valid <meta description>, single <h1>, valid JSON-LD, and zero broken internal links', () => {
+check('Every HTML file has unique <title>, valid <meta description>, OG PNG + Twitter card, PWA tags, single <h1>, valid JSON-LD, and zero broken internal links', () => {
   const seenTitles = new Map();
   const seenDescriptions = new Map();
+  const expectedOgImage = helpers.absUrl('/assets/og-image.png');
+  const expectedManifestHref = helpers.url('/manifest.webmanifest');
 
   for (const file of htmlFiles) {
     const rel = path.relative(DIST, file);
@@ -313,6 +372,24 @@ check('Every HTML file has unique <title>, valid <meta description>, single <h1>
     assert.ok(!seenDescriptions.has(desc), `Duplicate meta description in ${rel} and ${seenDescriptions.get(desc)}`);
     seenDescriptions.set(desc, rel);
 
+    // OG image PNG 1200x630 + Twitter summary_large_image + PWA manifest + theme-color
+    assert.ok(
+      html.includes(`<meta property="og:image" content="${expectedOgImage}" />`),
+      `Missing or wrong og:image in ${rel}`
+    );
+    assert.ok(html.includes('<meta property="og:image:width" content="1200" />'), `Missing og:image:width in ${rel}`);
+    assert.ok(html.includes('<meta property="og:image:height" content="630" />'), `Missing og:image:height in ${rel}`);
+    assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image" />'), `Missing twitter:card in ${rel}`);
+    assert.ok(
+      html.includes(`<meta name="twitter:image" content="${expectedOgImage}" />`),
+      `Missing or wrong twitter:image in ${rel}`
+    );
+    assert.ok(
+      html.includes(`<link rel="manifest" href="${expectedManifestHref}" />`),
+      `Missing manifest link in ${rel}`
+    );
+    assert.ok(html.includes('<meta name="theme-color" content="#1F2933" />'), `Missing theme-color in ${rel}`);
+
     // Single <h1>
     const h1Matches = html.match(/<h1[\s>]/g) || [];
     assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1> in ${rel}, found ${h1Matches.length}`);
@@ -328,18 +405,57 @@ check('Every HTML file has unique <title>, valid <meta description>, single <h1>
 
     // Valid JSON-LD blocks
     const ldRegex = /<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+    const ldBlocks = [];
     const ldTypes = [];
     let ldMatch;
     while ((ldMatch = ldRegex.exec(html)) !== null) {
       const parsed = JSON.parse(ldMatch[1]);
       assert.equal(parsed['@context'], 'https://schema.org', `Missing @context in JSON-LD of ${rel}`);
+      ldBlocks.push(parsed);
       ldTypes.push(parsed['@type']);
+    }
+
+    if (rel === 'index.html') {
+      assert.ok(ldTypes.includes('Organization'), 'Missing Organization JSON-LD on Home');
+      assert.ok(ldTypes.includes('WebSite'), 'Missing WebSite JSON-LD on Home');
+      assert.ok(ldTypes.includes('Dataset'), 'Missing Dataset JSON-LD on Home');
+      assert.ok(ldTypes.includes('HowTo'), 'Missing HowTo JSON-LD on Home');
+      assert.ok(ldTypes.includes('SoftwareApplication'), 'Missing SoftwareApplication JSON-LD on Home');
+      assert.ok(ldTypes.includes('FAQPage'), 'Missing FAQPage JSON-LD on Home');
     }
 
     if (rel.startsWith('ev-vs-gas/') || rel.startsWith('calculators/')) {
       assert.ok(ldTypes.includes('FAQPage'), `Missing FAQPage JSON-LD in ${rel}`);
       assert.ok(ldTypes.includes('SoftwareApplication'), `Missing SoftwareApplication JSON-LD in ${rel}`);
       assert.ok(ldTypes.includes('BreadcrumbList'), `Missing BreadcrumbList JSON-LD in ${rel}`);
+    }
+
+    if (rel.startsWith('calculators/')) {
+      assert.ok(ldTypes.includes('HowTo'), `Missing HowTo JSON-LD in ${rel}`);
+    }
+
+    // SoftwareApplication must carry dateModified
+    for (const block of ldBlocks) {
+      if (block['@type'] === 'SoftwareApplication') {
+        assert.ok(
+          typeof block.dateModified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(block.dateModified),
+          `Missing ISO dateModified on SoftwareApplication in ${rel}`
+        );
+      }
+    }
+
+    // Quick Facts & Share/Embed cards on Home, state pages, and calculator pages
+    if (rel === 'index.html' || rel.startsWith('ev-vs-gas/') || rel.startsWith('calculators/')) {
+      assert.ok(html.includes('class="quick-facts"'), `Missing 2026 Quick Facts callout in ${rel}`);
+      assert.ok(html.includes('data-share-embed'), `Missing Share & Embed card in ${rel}`);
+      assert.ok(html.includes('?embed=1'), `Missing ?embed=1 iframe link in ${rel}`);
+    }
+
+    if (rel === path.join('about', 'index.html')) {
+      assert.ok(
+        html.includes(helpers.url('/data/us-states-energy.json')),
+        'About page missing link to /data/us-states-energy.json'
+      );
     }
 
     if (rel === path.join('tracking-status', 'index.html')) {
@@ -402,4 +518,4 @@ check('sitemap.xml contains all 62 public URLs and excludes tracking-status & 40
   }
 });
 
-console.log(`[HomeMathPro Verify] ALL ${passedChecks} CHECKS PASSED (64 HTML pages, 51 states, 6 math engines, 0 broken links).`);
+console.log(`[HomeMathPro Verify] ALL ${passedChecks} CHECKS PASSED (64 HTML pages, 51 states, 6 math engines, GEO/AEO + PWA + OG PNG + 0 broken links).`);

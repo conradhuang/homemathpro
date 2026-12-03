@@ -8,7 +8,8 @@
     "build": "node scripts/build.mjs",
     "verify": "node scripts/verify.mjs",
     "check": "node scripts/build.mjs && node scripts/verify.mjs",
-    "dev": "node scripts/dev.mjs"
+    "dev": "node scripts/dev.mjs",
+    "indexnow": "node scripts/ping-indexnow.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

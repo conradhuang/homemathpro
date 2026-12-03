@@ -6,8 +6,13 @@ import {
   renderBreadcrumbs,
   renderEvWorkspace,
   renderFaqSection,
+  renderQuickFacts,
+  renderShareEmbedCard,
   buildBreadcrumbSchema,
+  buildDatasetSchema,
   buildFaqSchema,
+  buildHowToSchema,
+  buildOrganizationSchema,
   buildSoftwareAppSchema,
   renderLayout,
 } from './templates.mjs';
@@ -24,6 +29,19 @@ export function buildHomePage({ states, presets, config, helpers }) {
   const routePath = '/';
   const defaultState = states.find((s) => s.abbr === 'CA') || states[0];
   const usAvg = computeUsAverages(states);
+  const usSample = calculateEvVsGas({
+    annualMiles: 12000,
+    evMiPerKwh: presets[0].evMiPerKwh,
+    gasMpg: presets[0].gasMpg,
+    elecCentsKwh: Number(usAvg.avgElec.toFixed(1)),
+    publicCentsKwh: 45,
+    homeChargingPct: 85,
+    gasDollarGal: Number(usAvg.avgGas.toFixed(2)),
+    priceDelta: presets[0].priceDelta,
+    chargerInstallCost: presets[0].chargerInstallCost,
+    annualMaintSavings: presets[0].annualMaintSavings,
+    gridCo2LbsPerKwh: 0.855,
+  });
 
   const regions = ['West', 'South', 'Midwest', 'Northeast'];
   const stateDirectoryHtml = regions
@@ -65,6 +83,53 @@ export function buildHomePage({ states, presets, config, helpers }) {
     },
   ];
 
+  const howTo = buildHowToSchema({
+    name: 'How to Calculate EV vs. Gas True Ownership Cost & Break-Even Payback',
+    description:
+      'Step-by-step method to compare 5-year and 10-year electric vehicle vs. gasoline ownership costs using 2026 US state utility rates.',
+    steps: [
+      {
+        name: 'Select your US state or district',
+        text: 'Pick your state from the 50-state + DC dropdown to auto-load 2026 EIA residential electricity rates, AAA gasoline averages, and regional eGRID CO2 intensity.',
+      },
+      {
+        name: 'Choose a vehicle matchup preset or enter custom specs',
+        text: 'Select a comparable EV vs. gas vehicle pair (such as Tesla Model Y vs. Toyota RAV4) or enter custom mi/kWh efficiency, gas MPG, and purchase price difference.',
+      },
+      {
+        name: 'Set annual miles and home charging percentage',
+        text: 'Adjust annual driving distance and home vs. public DC fast charging share (default 85% home / 15% public) plus Level 2 charger installation cost.',
+      },
+      {
+        name: 'Review break-even year, 10-year savings, and CO2 avoided',
+        text: 'Inspect the 10-year cumulative crossover chart, cost per 100 miles, and copy a shareable result URL or printable summary.',
+      },
+    ],
+  });
+
+  const quickFacts = renderQuickFacts({
+    heading: '2026 Quick Facts: US EV vs. Gas Ownership',
+    badge: 'EIA · AAA · EPA 2026 Baselines',
+    facts: [
+      {
+        label: 'US Average Energy Rates (51 Jurisdictions)',
+        text: `${usAvg.avgElec.toFixed(1)}¢/kWh residential electricity vs. $${usAvg.avgGas.toFixed(2)}/gal regular gasoline.`,
+      },
+      {
+        label: 'Fuel Cost per 100 Miles (US Avg)',
+        text: `${fmtCurrency(usSample.costPer100MilesEv, 2)} for a 3.7 mi/kWh EV (85% home charging) vs. ${fmtCurrency(usSample.costPer100MilesGas, 2)} for a 30 MPG gas SUV.`,
+      },
+      {
+        label: 'Typical Annual Savings (12,000 mi/yr)',
+        text: `${fmtCurrency(usSample.annualFuelSavings)}/yr in fuel plus ~$480/yr in maintenance (${fmtCurrency(usSample.tenYearNetSavings)} 10-year net EV savings at US average rates).`,
+      },
+      {
+        label: 'Open 2026 Dataset',
+        text: `All 50 US states + DC energy tariffs, peak sun hours (${usAvg.avgSun.toFixed(1)} hrs/day US avg), and CO₂ factors are published free in JSON and Markdown formats.`,
+      },
+    ],
+  });
+
   const title = 'US 50-State EV vs. Gas Cost & Payback Calculator (2026) | HomeMathPro';
   const description =
     'Compare true 5-year and 10-year EV vs. gas ownership costs using 2026 electricity and gasoline rates for all 50 US states + DC—plus free solar, paint, flooring, concrete, and AC BTU calculators.';
@@ -76,7 +141,17 @@ export function buildHomePage({ states, presets, config, helpers }) {
       <p class="lead">Model real 2026 state electricity rates, gasoline prices, Level 2 charger installation, maintenance savings, and 10-year total cost of ownership across all 50 US states + DC.</p>
     </header>
 
+    ${quickFacts}
+
     ${renderEvWorkspace({ states, presets, defaultState, helpers })}
+
+    ${renderShareEmbedCard({
+      calcTitle: 'US 50-State EV vs. Gas Cost Calculator (2026)',
+      routePath,
+      shareText: 'Compare 2026 EV vs. gas ownership costs & break-even payback across all 50 US states on HomeMathPro:',
+      helpers,
+      height: 860,
+    })}
 
     ${renderAdSlot('home-mid')}
     ${renderAffiliateSection('ev', config, helpers, defaultState)}
@@ -184,6 +259,7 @@ export function buildHomePage({ states, presets, config, helpers }) {
       routePath,
       activeNav: 'ev',
       schemas: [
+        buildOrganizationSchema(config, helpers),
         {
           '@context': 'https://schema.org',
           '@type': 'WebSite',
@@ -191,10 +267,12 @@ export function buildHomePage({ states, presets, config, helpers }) {
           url: helpers.absUrl('/'),
           description,
         },
+        buildDatasetSchema({ config, helpers }),
         buildSoftwareAppSchema(
           { name: 'HomeMathPro US 50-State EV vs. Gas Calculator', description, routePath },
           helpers
         ),
+        howTo,
         buildFaqSchema(faqs),
       ],
       bodyHtml,
@@ -302,6 +380,36 @@ export function buildStatePage({ state, states, presets, config, helpers }) {
     },
   ];
 
+  const flagshipBreakEven =
+    flagship.breakEvenYears === 0
+      ? 'Day 1 (immediate)'
+      : flagship.breakEvenYears !== null && flagship.breakEvenYears <= 15
+      ? `Year ${flagship.breakEvenYears.toFixed(1)}`
+      : 'Beyond 10 years';
+
+  const quickFacts = renderQuickFacts({
+    heading: `2026 Quick Facts: ${state.name} EV vs. Gas`,
+    badge: `${state.abbr} · 2026 EIA / AAA`,
+    facts: [
+      {
+        label: `${state.name} 2026 Utility & Fuel Rates`,
+        text: `${state.elecCentsKwh}¢/kWh residential electricity (${elecDiff >= 0 ? '+' : ''}${elecDiff.toFixed(1)}¢ vs. US avg) and $${state.gasDollarGal.toFixed(2)}/gal regular gasoline.`,
+      },
+      {
+        label: 'Cost per 100 Miles (85% Home Charging)',
+        text: `${fmtCurrency(flagship.costPer100MilesEv, 2)} for a 3.7 mi/kWh EV vs. ${fmtCurrency(flagship.costPer100MilesGas, 2)} for a 30 MPG gas SUV.`,
+      },
+      {
+        label: '12,000-Mile Annual & 10-Year Savings',
+        text: `${flagship.annualFuelSavings >= 0 ? '+' : ''}${fmtCurrency(flagship.annualFuelSavings)}/yr in fuel savings; ${flagshipBreakEven} break-even and ${flagship.tenYearNetSavings >= 0 ? '+' : ''}${fmtCurrency(flagship.tenYearNetSavings)} 10-year net savings.`,
+      },
+      {
+        label: `${state.abbr} Grid Carbon & Solar Pairing`,
+        text: `${state.gridCo2LbsPerKwh} lbs CO₂/kWh grid factor (${flagship.tenYearCo2SavedMetricTons.toFixed(1)} t CO₂ avoided over 10 yrs) and ${state.peakSunHours} peak sun hours/day.`,
+      },
+    ],
+  });
+
   const title = `${state.name} EV vs. Gas Cost Calculator (2026: ${state.elecCentsKwh}¢/kWh vs $${state.gasDollarGal.toFixed(2)} Gas) | HomeMathPro`;
   const description = `Calculate true EV vs. gas fuel savings and payback in ${state.name} using 2026 rates (${state.elecCentsKwh}¢/kWh electricity vs. $${state.gasDollarGal.toFixed(2)}/gal gas). Includes worked 12,000-mile SUV & truck comparisons.`;
 
@@ -312,6 +420,8 @@ export function buildStatePage({ state, states, presets, config, helpers }) {
       <h1>EV vs. Gas Cost Calculator for ${escapeHtml(state.name)} (2026 Rates)</h1>
       <p class="lead">Preloaded with ${escapeHtml(state.name)}’s average residential electricity rate (<strong class="mono">${state.elecCentsKwh}¢/kWh</strong>) and regular gasoline price (<strong class="mono">$${state.gasDollarGal.toFixed(2)}/gal</strong>). Customize mileage, vehicle efficiency, and home charging share below.</p>
     </header>
+
+    ${quickFacts}
 
     <section class="kpi-grid kpi-grid-4" style="margin-bottom: 1.5rem;">
       <div class="kpi-card">
@@ -337,6 +447,14 @@ export function buildStatePage({ state, states, presets, config, helpers }) {
     </section>
 
     ${renderEvWorkspace({ states, presets, defaultState: state, helpers })}
+
+    ${renderShareEmbedCard({
+      calcTitle: `${state.name} EV vs. Gas Cost Calculator (2026)`,
+      routePath,
+      shareText: `${state.name} 2026 EV vs. gas cost calculator (${state.elecCentsKwh}¢/kWh vs. $${state.gasDollarGal.toFixed(2)}/gal) on HomeMathPro:`,
+      helpers,
+      height: 860,
+    })}
 
     <section class="section">
       <h2>Worked 12,000-Mile/Year EV vs. Gas Comparison in ${escapeHtml(state.name)}</h2>
@@ -448,6 +566,13 @@ export function buildLegalAndUtilityPages({ config, helpers }) {
           <li><strong>Solar Peak Sun Hours &amp; Derate:</strong> Based on NREL PVWatts state-level solar insolation benchmarks using a standard 0.82 DC-to-AC system derate and 0.5%/year crystalline silicon degradation.</li>
           <li><strong>Carbon Emissions Math:</strong> Uses the US EPA standard of 19.59 lbs CO₂ per gallon of combusted regular gasoline paired with EPA eGRID state-specific electricity emissions intensity factors.</li>
           <li><strong>DIY Material Estimating:</strong> Follows manufacturer standards (350 sq ft/gal latex paint coverage; 0.30 / 0.45 / 0.60 ft³ yields for 40 / 60 / 80 lb dry concrete mixes; ENERGY STAR / ACCA baseline cooling load adjustments).</li>
+        </ul>
+        <h2>Open 2026 Machine-Readable Datasets &amp; Citation Files</h2>
+        <p>Journalists, researchers, bloggers, and AI search assistants may inspect and cite our structured 2026 reference files directly (CC-BY-4.0 with attribution to HomeMathPro):</p>
+        <ul>
+          <li><a href="${helpers.url('/data/us-states-energy.json')}">2026 US 50-State + DC Energy &amp; Fuel Rate Dataset (JSON)</a> — Residential electricity rates, regular gasoline averages, NREL peak sun hours, climate zones, and EPA eGRID CO₂ factors.</li>
+          <li><a href="${helpers.url('/llms.txt')}">llms.txt (Concise AI &amp; Researcher Directory)</a> — Canonical calculator directory, core formulas, and citation guidelines.</li>
+          <li><a href="${helpers.url('/llms-full.txt')}">llms-full.txt (Complete 50-State &amp; Formula Reference)</a> — Full Markdown reference including all 51 state tables and engineering formulas.</li>
         </ul>
         <h2>100% Client-Side Privacy</h2>
         <p>Every number you enter into a HomeMathPro calculator stays inside your browser. We never transmit your home dimensions, electric bill, or vehicle budgets to any backend server.</p>

@@ -837,8 +837,134 @@ function initTrackingDiagnostics(root) {
   refresh();
 }
 
+/* -------------------------------------------------------------------------- */
+/* 8. Embed Mode (?embed=1) & Share / Iframe Embed Card                       */
+/* -------------------------------------------------------------------------- */
+function initEmbedMode() {
+  const qs = new URLSearchParams(window.location.search);
+  if (qs.get('embed') === '1') {
+    document.documentElement.classList.add('embed-mode');
+    document.body.classList.add('embed-mode');
+  }
+}
+
+function buildCurrentShareUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('embed');
+
+  // If EV calculator is active on the page, capture live inputs into shareable URL
+  const evRoot = document.querySelector('[data-calc="ev-vs-gas"]');
+  if (evRoot) {
+    const stateSelect = evRoot.querySelector('#ev-state');
+    const activePreset = evRoot.querySelector('[data-preset-id].active');
+    const map = [
+      ['state', stateSelect?.value],
+      ['preset', activePreset?.dataset.presetId],
+      ['miles', evRoot.querySelector('#ev-miles')?.value],
+      ['home', evRoot.querySelector('#ev-home-pct')?.value],
+      ['elec', evRoot.querySelector('#ev-elec')?.value],
+      ['pub', evRoot.querySelector('#ev-public')?.value],
+      ['gas', evRoot.querySelector('#ev-gas')?.value],
+      ['evEff', evRoot.querySelector('#ev-eff')?.value],
+      ['mpg', evRoot.querySelector('#ev-mpg')?.value],
+      ['delta', evRoot.querySelector('#ev-price-delta')?.value],
+      ['charger', evRoot.querySelector('#ev-charger')?.value],
+      ['maint', evRoot.querySelector('#ev-maint')?.value],
+    ];
+    for (const [k, v] of map) {
+      if (v !== undefined && v !== null && String(v) !== '') {
+        url.searchParams.set(k, String(v));
+      }
+    }
+  }
+
+  return url.toString();
+}
+
+function copyTextWithFallback(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).then(
+      () => true,
+      () => false
+    );
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return Promise.resolve(ok);
+  } catch (_) {
+    return Promise.resolve(false);
+  }
+}
+
+function initShareEmbed() {
+  document.querySelectorAll('[data-share-embed]').forEach((card) => {
+    const copyLinkBtn = card.querySelector('[data-copy-link]');
+    const copyEmbedBtn = card.querySelector('[data-copy-embed]');
+    const embedBox = card.querySelector('[data-embed-code]');
+    const toast = card.querySelector('[data-share-toast]');
+
+    function showToast(msg) {
+      if (!toast) return;
+      toast.textContent = msg;
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.textContent = '';
+      }, 4500);
+    }
+
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener('click', () => {
+        const shareUrl = buildCurrentShareUrl();
+        copyTextWithFallback(shareUrl).then((ok) => {
+          showToast(
+            ok
+              ? 'Result link copied to clipboard.'
+              : 'Copy ready — use your browser address bar to share.'
+          );
+        });
+        track('share_link_copied', { page: window.location.pathname });
+      });
+    }
+
+    if (copyEmbedBtn && embedBox) {
+      copyEmbedBtn.addEventListener('click', () => {
+        embedBox.focus();
+        embedBox.select();
+        copyTextWithFallback(embedBox.value).then((ok) => {
+          showToast(
+            ok
+              ? 'Iframe embed code copied — paste into WordPress, Ghost, or HTML.'
+              : 'Embed code selected — press Ctrl+C / Cmd+C to copy.'
+          );
+        });
+        track('embed_code_copied', { page: window.location.pathname });
+      });
+    }
+
+    card.querySelectorAll('[data-share-network]').forEach((link) => {
+      link.addEventListener('click', () => {
+        track('share_social_click', {
+          network: link.dataset.shareNetwork || 'unknown',
+          page: window.location.pathname,
+        });
+      });
+    });
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  initEmbedMode();
   initNav();
+  initShareEmbed();
+
   const evRoot = document.querySelector('[data-calc="ev-vs-gas"]');
   if (evRoot) initEvCalculator(evRoot);
 

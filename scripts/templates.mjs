@@ -99,7 +99,11 @@ export function buildFaqSchema(faqs) {
   };
 }
 
-export function buildSoftwareAppSchema({ name, description, routePath }, helpers) {
+export function buildSoftwareAppSchema(
+  { name, description, routePath, dateModified },
+  helpers
+) {
+  const modified = dateModified || new Date().toISOString().slice(0, 10);
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -108,12 +112,155 @@ export function buildSoftwareAppSchema({ name, description, routePath }, helpers
     operatingSystem: 'Any (Web Browser)',
     url: helpers.absUrl(routePath),
     description,
+    dateModified: modified,
+    publisher: {
+      '@type': 'Organization',
+      name: 'HomeMathPro',
+      url: helpers.absUrl('/'),
+    },
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
     },
   };
+}
+
+export function buildOrganizationSchema(config, helpers) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: config.siteName || 'HomeMathPro',
+    url: helpers.absUrl('/'),
+    logo: helpers.absUrl('/assets/og-image.png'),
+    email: config.contactEmail || 'hello@homemathpro.com',
+    description:
+      config.tagline ||
+      'Independent US homeowner calculators for EV ownership, rooftop solar payback, HVAC sizing, and residential DIY material takeoff.',
+  };
+}
+
+export function buildDatasetSchema({ config, helpers, dateModified }) {
+  const modified = dateModified || new Date().toISOString().slice(0, 10);
+  const dataUrl = helpers.absUrl('/data/us-states-energy.json');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'US 50-State Residential Electricity & Gas Rate Dataset (2026)',
+    description:
+      'Machine-readable 2026 dataset of residential electricity rates (cents/kWh), regular gasoline prices ($/gallon), NREL peak sun hours, climate zones, and EPA eGRID electricity carbon intensity across all 50 US states and Washington, D.C.',
+    url: dataUrl,
+    sameAs: helpers.absUrl('/about/'),
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    isAccessibleForFree: true,
+    temporalCoverage: '2026',
+    dateModified: modified,
+    spatialCoverage: {
+      '@type': 'Place',
+      name: 'United States (50 States and District of Columbia)',
+    },
+    creator: {
+      '@type': 'Organization',
+      name: config.siteName || 'HomeMathPro',
+      url: helpers.absUrl('/'),
+    },
+    variableMeasured: [
+      'Residential electricity retail price (cents per kWh)',
+      'Regular unleaded gasoline retail price (USD per gallon)',
+      'Average daily solar peak sun hours (kWh/m2/day)',
+      'Electric grid CO2 emissions intensity (lbs CO2 per kWh)',
+    ],
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: dataUrl,
+      },
+    ],
+  };
+}
+
+export function buildHowToSchema({ name, description, steps, totalTime = 'PT2M' }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name,
+    description,
+    totalTime,
+    step: steps.map((s, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      name: s.name,
+      text: s.text,
+    })),
+  };
+}
+
+export function renderQuickFacts({
+  heading = '2026 Quick Facts',
+  badge = 'Citable 2026 Summary',
+  facts = [],
+}) {
+  if (!facts.length) return '';
+  const itemsHtml = facts
+    .map(
+      (f) =>
+        `<li><strong>${escapeHtml(f.label)}:</strong> ${escapeHtml(f.text)}</li>`
+    )
+    .join('');
+
+  return `<aside class="quick-facts" aria-label="${escapeHtml(heading)}">
+    <div class="quick-facts-header">
+      <h2 class="quick-facts-title">${escapeHtml(heading)}</h2>
+      <span class="quick-facts-badge">${escapeHtml(badge)}</span>
+    </div>
+    <ul class="quick-facts-list">${itemsHtml}</ul>
+  </aside>`;
+}
+
+export function renderShareEmbedCard({
+  calcTitle,
+  routePath,
+  shareText,
+  helpers,
+  height = 820,
+}) {
+  const canonical = helpers.absUrl(routePath);
+  const embedUrl = `${canonical}?embed=1`;
+  const text = shareText || `${calcTitle} — Free 2026 calculator on HomeMathPro`;
+
+  const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(canonical)}`;
+  const redditUrl = `https://www.reddit.com/submit?url=${encodeURIComponent(canonical)}&title=${encodeURIComponent(text)}`;
+  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonical)}`;
+
+  const embedCode = `<iframe src="${embedUrl}" title="${calcTitle} — HomeMathPro" width="100%" height="${height}" style="border:1px solid #DFDAD0;border-radius:6px;max-width:100%;" loading="lazy"></iframe>\n<p style="font-size:12px;margin:6px 0 0;font-family:sans-serif;">Powered by <a href="${canonical}" target="_blank" rel="noopener">HomeMathPro</a></p>`;
+
+  return `<aside class="share-embed-card" data-share-embed aria-label="Share and embed this calculator">
+    <div class="share-embed-header">
+      <h3>Share &amp; Embed This Calculator</h3>
+      <span class="panel-meta">Free iframe widget · No API key</span>
+    </div>
+    <div class="share-embed-grid">
+      <div>
+        <p style="font-size: 0.9rem; margin-bottom: 0.75rem;">Send your live calculation to a partner, contractor, or community forum:</p>
+        <div class="share-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-copy-link>Copy Result Link</button>
+          <a class="btn btn-secondary btn-sm" href="${escapeHtml(xUrl)}" target="_blank" rel="noopener noreferrer" data-share-network="x">Share on X</a>
+          <a class="btn btn-secondary btn-sm" href="${escapeHtml(redditUrl)}" target="_blank" rel="noopener noreferrer" data-share-network="reddit">Share on Reddit</a>
+          <a class="btn btn-secondary btn-sm" href="${escapeHtml(fbUrl)}" target="_blank" rel="noopener noreferrer" data-share-network="facebook">Share on Facebook</a>
+        </div>
+        <div class="toast-status" data-share-toast role="status" aria-live="polite" style="margin-top: 0.55rem;"></div>
+      </div>
+      <div class="embed-code-wrap">
+        <label class="embed-code-label" for="embed-code-field">Embed on Your Blog or Guide (<code>?embed=1</code> clean mode)</label>
+        <textarea id="embed-code-field" class="embed-code-box" data-embed-code readonly rows="3" aria-label="HTML iframe embed code">${escapeHtml(embedCode)}</textarea>
+        <div class="embed-code-footer">
+          <button type="button" class="btn btn-sage btn-sm" data-copy-embed>Copy &lt;iframe&gt; Embed Code</button>
+          <span class="field-hint">Includes responsive width &amp; attribution link</span>
+        </div>
+      </div>
+    </div>
+  </aside>`;
 }
 
 export function renderFaqSection(faqs, heading = 'Frequently Asked Questions') {
@@ -552,7 +699,7 @@ export function renderLayout({
   includeAppScript = true,
 }) {
   const canonical = helpers.absUrl(routePath);
-  const ogImage = helpers.absUrl('/assets/og-default.svg');
+  const ogImage = helpers.absUrl('/assets/og-image.png');
   const gscMeta = config.tracking?.gscVerification
     ? `<meta name="google-site-verification" content="${escapeHtml(config.tracking.gscVerification)}" />`
     : '';
@@ -607,18 +754,24 @@ export function renderLayout({
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
   <meta name="robots" content="${escapeHtml(robots)}" />
+  <meta name="theme-color" content="#1F2933" />
   ${gscMeta}
   <link rel="canonical" href="${escapeHtml(canonical)}" />
   <link rel="icon" type="image/svg+xml" href="${helpers.url('/assets/favicon.svg')}" />
+  <link rel="manifest" href="${helpers.url('/manifest.webmanifest')}" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="${escapeHtml(config.siteName)}" />
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:url" content="${escapeHtml(canonical)}" />
   <meta property="og:image" content="${escapeHtml(ogImage)}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${escapeHtml(title)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
+  <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
@@ -644,6 +797,10 @@ export function renderLayout({
 
   <main id="main-content" class="container">
     ${bodyHtml}
+    <div class="embed-attribution" role="contentinfo">
+      <span>Powered by <a href="${escapeHtml(canonical)}" target="_blank" rel="noopener">HomeMathPro</a> · 2026 US Homeowner Calculators</span>
+      <a href="${escapeHtml(canonical)}" target="_blank" rel="noopener">Open Full Calculator &amp; 50-State Data &rarr;</a>
+    </div>
   </main>
 
   <footer class="site-footer">
