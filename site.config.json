@@ -1,0 +1,22 @@
+{
+  "siteName": "HomeMathPro",
+  "tagline": "US Homeowner Energy, EV, Solar & DIY Material Calculators",
+  "siteOrigin": "https://conradhuang.github.io",
+  "basePath": "/homemathpro",
+  "contactEmail": "hello@homemathpro.com",
+  "dataYear": 2026,
+  "tracking": {
+    "ga4MeasurementId": "",
+    "clarityProjectId": "",
+    "goatcounterSite": "",
+    "gscVerification": ""
+  },
+  "monetization": {
+    "adsensePublisherId": "",
+    "amazonAffiliateTag": "",
+    "affiliateSolarUrl": "",
+    "affiliateInsuranceUrl": "",
+    "affiliateHomeDepotUrl": "",
+    "proCheckoutUrl": ""
+  }
+}

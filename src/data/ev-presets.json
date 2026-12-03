@@ -1,0 +1,62 @@
+[
+  {
+    "id": "model-y-vs-rav4",
+    "label": "Tesla Model Y vs. Toyota RAV4",
+    "evName": "Tesla Model Y Long Range AWD",
+    "gasName": "Toyota RAV4 XLE AWD",
+    "evMiPerKwh": 3.7,
+    "gasMpg": 30,
+    "priceDelta": 5500,
+    "annualMaintSavings": 480,
+    "chargerInstallCost": 1200,
+    "summary": "America's top-selling electric crossover compared against the benchmark compact gas SUV."
+  },
+  {
+    "id": "equinox-vs-crv",
+    "label": "Chevy Equinox EV vs. Honda CR-V",
+    "evName": "Chevrolet Equinox EV LT",
+    "gasName": "Honda CR-V EX",
+    "evMiPerKwh": 3.5,
+    "gasMpg": 30,
+    "priceDelta": 2400,
+    "annualMaintSavings": 450,
+    "chargerInstallCost": 1200,
+    "summary": "Value-focused family electric SUV with a small upfront price gap against a popular gas crossover."
+  },
+  {
+    "id": "lightning-vs-f150",
+    "label": "Ford F-150 Lightning vs. F-150 Gas",
+    "evName": "Ford F-150 Lightning Flash",
+    "gasName": "Ford F-150 XLT 3.5L EcoBoost",
+    "evMiPerKwh": 2.3,
+    "gasMpg": 20,
+    "priceDelta": 7500,
+    "annualMaintSavings": 560,
+    "chargerInstallCost": 1500,
+    "summary": "Full-size pickup comparison where low gas MPG creates massive annual fuel savings on home charging."
+  },
+  {
+    "id": "ioniq5-vs-outback",
+    "label": "Hyundai Ioniq 5 vs. Subaru Outback",
+    "evName": "Hyundai Ioniq 5 SEL AWD",
+    "gasName": "Subaru Outback Limited AWD",
+    "evMiPerKwh": 3.4,
+    "gasMpg": 28,
+    "priceDelta": 4800,
+    "annualMaintSavings": 490,
+    "chargerInstallCost": 1200,
+    "summary": "All-wheel-drive commuter & adventure crossover matchup with fast DC charging capability."
+  },
+  {
+    "id": "custom",
+    "label": "Custom Comparison",
+    "evName": "Custom EV",
+    "gasName": "Custom Gas Vehicle",
+    "evMiPerKwh": 3.5,
+    "gasMpg": 28,
+    "priceDelta": 4000,
+    "annualMaintSavings": 450,
+    "chargerInstallCost": 1200,
+    "summary": "Enter your own vehicle efficiency, MSRP difference, and local utility rates."
+  }
+]

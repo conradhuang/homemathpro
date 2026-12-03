@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#F6F4EF" />
+  <rect x="56" y="56" width="1088" height="518" fill="#FFFFFF" stroke="#DFDAD0" stroke-width="2" />
+  <rect x="56" y="56" width="1088" height="10" fill="#C25934" />
+  <text x="112" y="168" font-family="Space Grotesk, system-ui, sans-serif" font-size="30" font-weight="700" fill="#1F2933" letter-spacing="0.04em">HOMEMATHPRO</text>
+  <line x1="112" y1="194" x2="1088" y2="194" stroke="#DFDAD0" stroke-width="1.5" />
+  <text x="112" y="286" font-family="Space Grotesk, system-ui, sans-serif" font-size="58" font-weight="700" fill="#1F2933">US Homeowner Energy, EV,</text>
+  <text x="112" y="356" font-family="Space Grotesk, system-ui, sans-serif" font-size="58" font-weight="700" fill="#1F2933">Solar &amp; DIY Calculators</text>
+  <text x="112" y="424" font-family="Source Sans 3, system-ui, sans-serif" font-size="28" fill="#4A5562">50-State + DC 2026 electricity &amp; gas rates, solar payback, paint, flooring, concrete, and AC sizing.</text>
+  <rect x="112" y="468" width="290" height="54" rx="4" fill="#2E6B5E" />
+  <text x="140" y="503" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="600" fill="#FFFFFF">51 STATES PRELOADED</text>
+  <rect x="424" y="468" width="286" height="54" rx="4" fill="#EFECE4" stroke="#DFDAD0" stroke-width="1.5" />
+  <text x="452" y="503" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="600" fill="#1F2933">ZERO LOGIN · FREE</text>
+</svg>
